@@ -24,6 +24,22 @@ const {
 
 const kontak = JSON.parse(fs.readFileSync("./data/kontak.json"));
 const signup = JSON.parse(fs.readFileSync("./data/user.json"));
+const CONSENT_FILE = "./data/consent.json";
+function readConsent() {
+  try {
+    const data = JSON.parse(fs.readFileSync(CONSENT_FILE, "utf8"));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+function writeConsent(data) {
+  fs.writeFileSync(CONSENT_FILE, JSON.stringify([...new Set(data)], null, 2));
+}
+function consentedParticipants(list) {
+  const allowed = new Set(readConsent());
+  return (list || []).map((p) => p.id).filter((id) => allowed.has(id));
+}
 
 module.exports = rezadevv = async (client, m, chatUpdate, store) => {
   try {
@@ -182,8 +198,8 @@ Hi, ${pushname} ${ucapan_waktu}👋
             } else if (command === "setinterval") {
               if (!isCreator) return m.reply(mess.owner);
               if (!text) return m.reply(`Contoh ${prefix + command} 10000`);
-              if (text < 10000)
-                return m.reply("Interval minimum adalah 10000❗");
+              if (!/^\\d+$/.test(text) || Number(text) < 10000 || Number(text) > 3600000)
+                return m.reply("Interval harus berupa angka 10000 sampai 3600000 ms.");
               if (isNaN(text) || text <= 0) {
                 m.reply("Nilai interval tidak valid :(");
               } else {
@@ -319,6 +335,22 @@ Hi, ${pushname} ${ucapan_waktu}👋
             m.reply(from);
           }
           break;
+        case "consent":
+          {
+            if (m.isGroup) return m.reply("Kirim perintah ini lewat chat pribadi bot untuk memberi izin.");
+            const list = readConsent();
+            if (!list.includes(sender)) list.push(sender);
+            writeConsent(list);
+            return m.reply("Izin tersimpan. Bot hanya dapat mengirim pesan pribadi sesuai persetujuan ini. Kirim #consentoff untuk berhenti.");
+          }
+          break;
+        case "consentoff":
+          {
+            const list = readConsent().filter((id) => id !== sender);
+            writeConsent(list);
+            return m.reply("Izin pesan pribadi telah dicabut.");
+          }
+          break;
         case "pushkontak":
           {
             if (!text) return m.reply(`Contoh ${prefix}${command} Hello`);
@@ -328,7 +360,8 @@ Hi, ${pushname} ${ucapan_waktu}👋
             if (!isAdmins) throw m.reply(mess.admin);
             let get_participant_group = await participants
               .filter((v) => v.id.endsWith(".net"))
-              .map((v) => v.id);
+              .map((v) => v.id)
+              .filter((id) => readConsent().includes(id));
 
             let hitung = get_participant_group.length;
             let hitung_pengiriman = 0;
@@ -367,18 +400,19 @@ Total Member ~ [ ${get_participant_group.length} ]`
         case "pushid":
           {
             if (!isCreator) return m.reply(mess.owner);
-            let idgc = text.split("|")[0];
-            let pesan = text.split("|")[1];
-            if (!idgc && !pesan)
+            let [idgc, ...pesanParts] = text.split("|");
+            let pesan = pesanParts.join("|").trim();
+            if (!idgc || !pesan)
               return m.reply(`Contoh: ${prefix + command} idgc|pesan`);
             let group_meta_data = await client
               .groupMetadata(idgc)
               .catch((e) => {
                 m.reply(e);
               });
-            let get_group_meta_data = await group_meta_data.participants
+            let get_group_meta_data = (group_meta_data.participants || [])
               .filter((v) => v.id.endsWith(".net"))
-              .map((v) => v.id);
+              .map((v) => v.id)
+              .filter((id) => readConsent().includes(id));
 
             let hitung = get_group_meta_data.length;
             let hitung_pengiriman = 0;
@@ -436,9 +470,10 @@ Total Member ~ [ ${get_participant_group.length} ]`
                   return null;
                 });
 
-              let get_group_meta_data = group_meta_data.participants
+              let get_group_meta_data = (group_meta_data.participants || [])
                 .filter((v) => v.id.endsWith(".net"))
-                .map((v) => v.id);
+                .map((v) => v.id)
+                .filter((id) => readConsent().includes(id));
 
               let hitung = get_group_meta_data.length;
               let hitung_pengiriman = 0;
@@ -508,9 +543,10 @@ Total Member ~ [ ${get_participant_group.length} ]`
             const participants = !m.isGroup
               ? await groupMetadataa.participants
               : "";
-            const getdata = await participants
+            const getdata = (participants || [])
               .filter((v) => v.id.endsWith(".net"))
-              .map((v) => v.id);
+              .map((v) => v.id)
+              .filter((id) => readConsent().includes(id));
             reply(mess.wait);
             for (let member of getdata) {
               if (isContacts) return;
