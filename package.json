@@ -1,14 +1,14 @@
 {
   "name": "push-kontak",
-  "version": "24.12.01",
-  "description": "Broadcasting message whatsapp group.",
+  "version": "24.12.02",
+  "description": "WhatsApp assistant with consent-based group contact messaging.",
   "type": "commonjs",
   "scripts": {
     "start": "node index.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rezadev05/push-kontak.git"
+    "url": "git+https://github.com/Rezzky01/pushcontact.git"
   },
   "keywords": [
     "Bot",
@@ -24,16 +24,13 @@
     "axios": "^1.3.4",
     "chalk": "^4.1.2",
     "figlet": "^1.5.2",
-    "fs": "0.0.1-security",
     "lodash": "^4.17.21",
     "moment-timezone": "^0.5.46",
     "pino": "^7.0.5",
-    "qrcode-terminal": "^0.12.0",
-    "readline": "^1.3.0",
-    "util": "^0.12.4"
+    "qrcode-terminal": "^0.12.0"
   },
   "bugs": {
-    "url": "https://github.com/rezadev05/push-kontak/issues"
+    "url": "https://github.com/Rezzky01/pushcontact/issues"
   },
-  "homepage": "https://github.com/rezadev05/push-kontak#readme"
+  "homepage": "https://github.com/Rezzky01/pushcontact#readme"
 }
