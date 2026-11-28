@@ -15,15 +15,13 @@ function hitung_estimasi_waktu(hitung, interval) {
 }
 
 function interval() {
-  let interval_array = [];
-
   try {
-    interval_array = JSON.parse(fs.readFileSync("./data/interval.json"));
-  } catch (error) {
-    interval_array.error(error);
+    const data = JSON.parse(fs.readFileSync("./data/interval.json", "utf8"));
+    const value = Number(data?.[0]?.interval);
+    return Number.isFinite(value) && value >= 1000 ? value : 10000;
+  } catch {
+    return 10000;
   }
-
-  return interval_array.map((item) => item.interval);
 }
 
 const get_group_admin = (participants) => {
