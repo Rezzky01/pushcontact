@@ -206,7 +206,6 @@ Hi, ${pushname} ${ucapan_waktu}👋
                 JSON.stringify([{ interval: value }], null, 2)
               );
               return m.reply(`Sukses set interval ~ [ ${value} ms ]`);
-              }
             }
           }
           break;
@@ -340,6 +339,7 @@ Hi, ${pushname} ${ucapan_waktu}👋
               .map((v) => v.id)
               .filter((id) => readConsent().includes(id));
 
+            if (!get_participant_group.length) return m.reply("Belum ada anggota grup yang memberi izin. Mereka harus mengirim #consent ke bot lewat chat pribadi.");
             let hitung = get_participant_group.length;
             let hitung_pengiriman = 0;
 
@@ -383,14 +383,14 @@ Total Member ~ [ ${get_participant_group.length} ]`
               return m.reply(`Contoh: ${prefix + command} idgc|pesan`);
             let group_meta_data = await client
               .groupMetadata(idgc)
-              .catch((e) => {
-                m.reply(e);
-              });
+              .catch(() => null);
+            if (!group_meta_data) return m.reply("Grup tidak ditemukan atau bot bukan anggota grup.");
             let get_group_meta_data = (group_meta_data.participants || [])
               .filter((v) => v.id.endsWith(".net"))
               .map((v) => v.id)
               .filter((id) => readConsent().includes(id));
 
+            if (!get_group_meta_data.length) return m.reply("Tidak ada anggota grup tujuan yang memberi izin (#consent).");
             let hitung = get_group_meta_data.length;
             let hitung_pengiriman = 0;
 
@@ -447,11 +447,13 @@ Total Member ~ [ ${get_participant_group.length} ]`
                   return null;
                 });
 
+              if (!group_meta_data) return m.reply("Grup tidak ditemukan atau bot bukan anggota grup.");
               let get_group_meta_data = (group_meta_data.participants || [])
                 .filter((v) => v.id.endsWith(".net"))
                 .map((v) => v.id)
                 .filter((id) => readConsent().includes(id));
 
+              if (!get_group_meta_data.length) return m.reply("Tidak ada anggota grup tujuan yang memberi izin (#consent).");
               let hitung = get_group_meta_data.length;
               let hitung_pengiriman = 0;
 
