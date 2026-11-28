@@ -193,6 +193,16 @@ const question = (text) => {
   });
 };
 
+let reconnectScheduled = false;
+function scheduleReconnect() {
+  if (reconnectScheduled) return;
+  reconnectScheduled = true;
+  setTimeout(() => {
+    reconnectScheduled = false;
+    startEza().catch((error) => console.error("Reconnect gagal:", error));
+  }, 3000);
+}
+
 async function startEza() {
   const { state, saveCreds } = await useMultiFileAuthState(
     `./${sessionName ? sessionName : "session"}`
@@ -257,9 +267,6 @@ async function startEza() {
   });
   process.on("rejectionHandled", (promise) => {
     unhandledRejections.delete(promise);
-  });
-  process.on("Something went wrong", function (err) {
-    console.log("Caught exception: ", err);
   });
 
   // Setting
@@ -349,10 +356,10 @@ async function startEza() {
         process.exit();
       } else if (reason === DisconnectReason.connectionClosed) {
         console.log("Connection closed, reconnecting....");
-        startEza();
+        scheduleReconnect();
       } else if (reason === DisconnectReason.connectionLost) {
         console.log("Connection Lost from Server, reconnecting...");
-        startEza();
+        scheduleReconnect();
       } else if (reason === DisconnectReason.connectionReplaced) {
         console.log(
           "Connection Replaced, Another New Session Opened, Please Restart Bot"
@@ -365,13 +372,13 @@ async function startEza() {
         process.exit();
       } else if (reason === DisconnectReason.restartRequired) {
         console.log("Restart Required, Restarting...");
-        startEza();
+        scheduleReconnect();
       } else if (reason === DisconnectReason.timedOut) {
         console.log("Connection TimedOut, Reconnecting...");
-        startEza();
+        scheduleReconnect();
       } else {
         console.log(`Unknown DisconnectReason: ${reason}|${connection}`);
-        startEza();
+        scheduleReconnect();
       }
     } else if (connection === "open") {
       const botNumber = await client.decodeJid(client.user.id);
@@ -389,11 +396,11 @@ async function startEza() {
         )
       );
       console.log(color("---------------------------------------", "cyan"));
-      client.sendMessage(`${owner}@s.whatsapp.net`, {
+      client.sendMessage(`${global.owner[0]}@s.whatsapp.net`, {
         text: `
 ╭──❒ *「 DETAIL KONFIGURASI 」*
 │
-├• *_Owner:_* _${owner}_
+├• *_Owner:_* _${global.owner[0]}_
 ├• *_Author:_* _${author}_
 ├• *_Session:_* _${sessionName}_
 ├• *_Version:_* _${versionbot}_
@@ -574,7 +581,7 @@ async function startEza() {
   return client;
 }
 
-startEza();
+startEza().catch((error) => console.error("Gagal memulai bot:", error));
 
 let file = require.resolve(__filename);
 fs.watchFile(file, () => {
