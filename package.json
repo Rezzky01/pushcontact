@@ -1,6 +1,6 @@
 {
   "name": "push-kontak",
-  "version": "24.12.02",
+  "version": "24.12.03",
   "description": "WhatsApp assistant with consent-based group contact messaging.",
   "type": "commonjs",
   "scripts": {
@@ -17,7 +17,7 @@
   "author": "rezadev05",
   "license": "MIT",
   "dependencies": {
-    "@adiwajshing/baileys": "github:WhiskeySockets/Baileys",
+    "@adiwajshing/baileys": "npm:@whiskeysockets/baileys@6.7.18",
     "@adiwajshing/keyed-db": "^0.2.4",
     "@hapi/boom": "^10.0.0",
     "awesome-phonenumber": "^2.64.0",
