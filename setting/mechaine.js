@@ -198,37 +198,14 @@ Hi, ${pushname} ${ucapan_waktu}👋
             } else if (command === "setinterval") {
               if (!isCreator) return m.reply(mess.owner);
               if (!text) return m.reply(`Contoh ${prefix + command} 10000`);
-              if (!/^\\d+$/.test(text) || Number(text) < 10000 || Number(text) > 3600000)
+              const value = Number(text);
+              if (!/^\d+$/.test(text) || value < 10000 || value > 3600000)
                 return m.reply("Interval harus berupa angka 10000 sampai 3600000 ms.");
-              if (isNaN(text) || text <= 0) {
-                m.reply("Nilai interval tidak valid :(");
-              } else {
-                let interval_object = { interval: text };
-                let interval_array = [];
-
-                try {
-                  interval_array = JSON.parse(
-                    fs.readFileSync("./data/delay.json")
-                  );
-                } catch (error) {
-                  console.error(error);
-                }
-
-                const index_ada = interval_array.findIndex(
-                  (item) => item.delay
-                );
-
-                if (index_ada !== -1) {
-                  interval_array[index_ada].delay = text;
-                } else {
-                  interval_array.push(interval_object);
-                }
-
-                fs.writeFileSync(
-                  "./data/interval.json",
-                  JSON.stringify(interval_array, null, 2)
-                );
-                m.reply(`Sukses set interval ~ [ ${text} ms ]`);
+              fs.writeFileSync(
+                "./data/interval.json",
+                JSON.stringify([{ interval: value }], null, 2)
+              );
+              return m.reply(`Sukses set interval ~ [ ${value} ms ]`);
               }
             }
           }
