@@ -28,7 +28,7 @@
 ├• 📌 #cekinterval<br>
 └────────────>
 
-> Untuk mendapatkan <b>idgroup</b> kirim pesan <b>#getidgroup / #listgroup</b> pastikan anda telah masuk ke group target agar anda dapat mengirim pesan keseluruh member group. Import file yang dihasilkan dari <b>#savekontak [idgroup]</b> untuk menyimpan kontak, update versi 24.12.01 kini mendukung broadcast menggunakan gambar dan <b>caption</b>.
+> **Persetujuan kontak:** bot hanya mengirim pesan pribadi kepada anggota grup yang lebih dulu mengirim `#consent` ke bot melalui chat pribadi. Penerima dapat mencabut izin dengan `#consentoff`. Daftar izin disimpan di `data/consent.json`. Perintah push hanya memproses anggota yang masih memberi izin. Jangan menambahkan nomor orang tanpa persetujuan mereka.\n\n> Untuk mendapatkan <b>idgroup</b> kirim pesan <b>#getidgroup / #listgroup</b> pastikan anda telah masuk ke group target agar anda dapat mengirim pesan keseluruh member group. Import file yang dihasilkan dari <b>#savekontak [idgroup]</b> untuk menyimpan kontak, update versi 24.12.02 kini mendukung broadcast menggunakan gambar dan <b>caption</b>.
 
 > Log Update Version ⬇️✨<br>
 > -----------------------------------------<br>
@@ -48,7 +48,7 @@
 - Konfigurasi Owner Pada `./setting/config.js`
 
 ```ts
-global.owner = ["6285742632270"];
+global.owner = ["6285352860012"];
 global.author = "https://github.com/rezadev05";
 global.packname = "push-kontak";
 global.sessionName = "WhatsApp-Session";
@@ -61,7 +61,7 @@ global.versionbot = "24.12.01";
 - Unduh & Instal NodeJS [`Klik Disini`](https://nodejs.org/en/download)
 
 ```bash
-$ git clone https://github.com/rezadev05/push-kontak.git
+$ git clone https://github.com/Rezzky01/pushcontact.git
 $ cd push-kontak
 $ npm install
 $ npm start
